@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Topo from './Topo.astro';
+import Abertura from './Abertura.astro';
+import Trabalhos from './Trabalhos.astro';
+import Habilidades from './Habilidades.astro';
+import Sobre from './Sobre.astro';
+import Certificados from './Certificados.astro';
+import Contato from './Contato.astro';
+import { textos } from '../data/textos';
+import type { Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+---
+<Base idioma={idioma}>
+  <Topo idioma={idioma} />
+  <main>
+    <Abertura idioma={idioma} />
+    <Trabalhos idioma={idioma} />
+    <Habilidades idioma={idioma} />
+    <Sobre idioma={idioma} />
+    <Certificados idioma={idioma} />
+    <Contato idioma={idioma} />
+  </main>
+  <footer class="rodape"><span>Pezzi</span><a href="#topo">{textos[idioma].rodape.topo}</a></footer>
+</Base>

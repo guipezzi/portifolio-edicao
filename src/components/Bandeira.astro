@@ -1,0 +1,24 @@
+---
+interface Props { pais: 'br' | 'us' }
+const { pais } = Astro.props;
+const faixa = 20 / 13;
+// Estrelas simplificadas: no tamanho do menu, as 50 virariam um borrão.
+const estrelas = [4, 3, 4, 3, 4].flatMap((n, l) => Array.from({ length: n }, (_, c) => [1.7 + (n === 3 ? 1.3 : 0) + c * 2.6, 1.6 + l * 1.9]));
+---
+<svg class="bandeira" viewBox="0 0 28 20" aria-hidden="true">
+  {pais === 'br' ? (
+    <>
+      <path fill="#009739" d="M0 0h28v20H0z" />
+      <path fill="#fedd00" d="M14 2.2 25.4 10 14 17.8 2.6 10z" />
+      <circle fill="#012169" cx="14" cy="10" r="4.7" />
+      <path fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="butt" d="M9.5 8.9c3.2-.5 6.6.6 8.7 3" />
+    </>
+  ) : (
+    <>
+      <path fill="#fff" d="M0 0h28v20H0z" />
+      {Array.from({ length: 7 }, (_, i) => <rect fill="#b22234" y={i * 2 * faixa} width="28" height={faixa} />)}
+      <rect fill="#3c3b6e" width="11.2" height={7 * faixa} />
+      {estrelas.map(([x, y]) => <circle fill="#fff" cx={x} cy={y} r=".6" />)}
+    </>
+  )}
+</svg>

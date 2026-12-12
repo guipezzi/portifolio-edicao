@@ -1,0 +1,50 @@
+---
+import { textos } from '../data/textos';
+import type { Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const t = textos[Astro.props.idioma];
+---
+<section class="abertura" data-abertura>
+  <h1 class="so-leitor">{t.titulo}</h1>
+  <div class="nome" aria-hidden="true">
+    {[...'PEZZI'].map((l, i) => <span class:list={['letra', { ativa: i === 0 }]} data-letra={l}><span>{l}</span></span>)}
+  </div>
+  <div class="legenda">
+    <p class="papel"><strong>{t.hero.papel}.</strong> {t.hero.frase}</p>
+    <div class="acoes">
+      <a class="botao cheio" href="#trabalhos">{t.hero.ver}</a>
+      <a class="botao" href="#contato">{t.hero.falar}</a>
+    </div>
+  </div>
+  <script is:inline>
+    // Medidas da fonte Anybody (peso 900), em em: margem esquerda e largura do desenho
+    // da letra no eixo 50, cada uma seguida do quanto cresce até o eixo 150.
+    (() => {
+      const M = { P: [0.006, 0.064, 0.3605, 0.5585], E: [0.006, 0.054, 0.24, 0.589], Z: [0.007, 0.043, 0.241, 0.63], I: [0.006, 0.106, 0.175, 0.105] };
+      const raiz = document.querySelector('[data-abertura]');
+      const nome = raiz.querySelector('.nome');
+      const letras = [...nome.children];
+      const larg = (l, w) => M[l][2] + ((w - 50) / 100) * M[l][3];
+      const margem = (l, w) => M[l][0] + ((w - 50) / 100) * M[l][1];
+      // A letra ativa fica no máximo de largura e as outras dividem o resto da linha.
+      window.pezziMedir = () => {
+        const ativa = letras.findIndex((c) => c.classList.contains('ativa'));
+        const estilo = getComputedStyle(nome);
+        const total = nome.clientWidth - (parseFloat(estilo.columnGap) || 0) * (letras.length - 1);
+        const corpo = Math.min(total / estilo.getPropertyValue('--compacta'), (innerHeight * estilo.getPropertyValue('--altura')) / 0.675);
+        const soma = (w) => letras.reduce((s, c, i) => s + larg(c.dataset.letra, i === ativa ? 150 : w), 0);
+        const base = soma(50);
+        const w = Math.max(50, Math.min(150, 50 + ((total / corpo - base) / (soma(150) - base)) * 100));
+        nome.style.setProperty('--corpo', corpo + 'px');
+        letras.forEach((c, i) => {
+          const eixo = i === ativa ? 150 : w;
+          c.style.setProperty('--eixo', eixo.toFixed(2));
+          c.style.setProperty('--larg', larg(c.dataset.letra, eixo).toFixed(4));
+          c.style.setProperty('--recuo', margem(c.dataset.letra, eixo).toFixed(4));
+        });
+      };
+      window.pezziMedir();
+      requestAnimationFrame(() => requestAnimationFrame(() => nome.classList.add('pronta')));
+    })();
+  </script>
+</section>

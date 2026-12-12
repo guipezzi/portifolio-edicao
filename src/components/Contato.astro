@@ -1,0 +1,29 @@
+---
+import { contato, textos } from '../data/textos';
+import type { Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const c = textos[idioma].contato;
+// Novos canais (LinkedIn, telefone) entram como mais um item nesta lista.
+const canais = [
+  { nome: c.email, valor: contato.email, acao: { url: `mailto:${contato.email}?subject=${encodeURIComponent(c.assunto)}`, texto: c.escrever } },
+  { nome: c.discord, valor: contato.discord },
+];
+---
+<section class="secao contato" id="contato">
+  <h2>{c.titulo}</h2>
+  <dl>
+    {canais.map((x) => (
+      <div>
+        <dt>{x.nome}</dt>
+        <dd>
+          <span class="valor">{x.valor}</span>
+          <span class="acoes">
+            {x.acao && <a class="botao cheio" href={x.acao.url}>{x.acao.texto}</a>}
+            <button class="botao" type="button" data-copiar={x.valor} data-ok={c.copiado} data-erro={c.falhou} aria-label={`${c.copiar}: ${x.nome}`}><span aria-live="polite">{c.copiar}</span></button>
+          </span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>

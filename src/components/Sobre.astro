@@ -1,0 +1,24 @@
+---
+import { textos } from '../data/textos';
+import { arquivo, type Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const t = textos[Astro.props.idioma].sobre;
+---
+<section class="secao sobre" id="sobre">
+  <img class="retrato" src={arquivo('img/pezzi.webp')} alt={t.fotoAlt} width="880" height="1100" loading="lazy" decoding="async" />
+  <div class="texto">
+    <h2>{t.titulo}</h2>
+    {t.paragrafos.map((p) => <p class="corrido">{p}</p>)}
+    <h3>{t.canaisTitulo}</h3>
+    <ul class="canais">
+      {t.canais.map((c) => (
+        <li>
+          <a href={c.url} target="_blank" rel="noopener">
+            <strong>{c.nome}</strong><span>{c.texto}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

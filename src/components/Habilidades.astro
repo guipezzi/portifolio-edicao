@@ -1,0 +1,26 @@
+---
+import { trilhas } from '../data/habilidades';
+import { textos } from '../data/textos';
+import type { Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = textos[idioma].habilidades;
+---
+<section class="secao" id="habilidades">
+  <h2>{t.titulo}</h2>
+  <p class="intro">{t.intro}</p>
+  <div class="timeline" data-timeline>
+    <div class="regua" aria-hidden="true"></div>
+    {trilhas.map((tr) => (
+      <section class="trilha">
+        <h3>{tr.nome[idioma]}</h3>
+        <ul>
+          {tr.itens.map((h) => (
+            <li class="bloco" style={`--de:${h.inicio};--ate:${h.fim}`} data-bloco><span>{h.nome[idioma]}</span></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <div class="agulha" data-agulha aria-hidden="true"></div>
+  </div>
+</section>

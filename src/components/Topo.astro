@@ -1,0 +1,32 @@
+---
+import Bandeira from './Bandeira.astro';
+import { textos } from '../data/textos';
+import { arquivo, type Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = textos[idioma];
+const links = [
+  ['trabalhos', t.nav.trabalhos], ['habilidades', t.nav.habilidades], ['sobre', t.nav.sobre],
+  ['certificados', t.nav.certificados], ['contato', t.nav.contato],
+];
+---
+<header class="topo" id="topo">
+  <a class="marca" href="#topo">Pezzi</a>
+  <nav class="links" aria-label={t.nav.rotulo}>
+    {links.map(([id, nome]) => <a href={`#${id}`}>{nome}</a>)}
+  </nav>
+  <div class="ajustes">
+    <div class="idiomas" role="group" aria-label={t.idioma.rotulo}>
+      <a href={arquivo('')} lang="pt-BR" hreflang="pt-BR" aria-label="Português" title="Português" aria-current={idioma === 'pt' ? 'true' : undefined} data-idioma><Bandeira pais="br" /></a>
+      <a href={arquivo('en/')} lang="en" hreflang="en" aria-label="English" title="English" aria-current={idioma === 'en' ? 'true' : undefined} data-idioma><Bandeira pais="us" /></a>
+    </div>
+    <button class="icone" type="button" data-tema-botao data-claro={t.tema.paraClaro} data-escuro={t.tema.paraEscuro} aria-label={t.tema.paraClaro}>
+      <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" /></svg>
+      <svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" /></svg>
+    </button>
+    <details class="menu">
+      <summary class="icone" aria-label={t.nav.menu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg></summary>
+      <nav aria-label={t.nav.rotulo}>{links.map(([id, nome]) => <a href={`#${id}`}>{nome}</a>)}</nav>
+    </details>
+  </div>
+</header>

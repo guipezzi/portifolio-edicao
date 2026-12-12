@@ -1,0 +1,57 @@
+---
+import { projetos } from '../data/projetos';
+import { textos } from '../data/textos';
+import { arquivo, type Idioma } from '../data/tipos';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = textos[idioma].trabalhos;
+const largos = projetos.filter((p) => p.formato === 'horizontal');
+const altos = projetos.filter((p) => p.formato === 'vertical');
+---
+<section class="secao" id="trabalhos">
+  <h2>{t.titulo}</h2>
+  {[{ lista: largos, classe: 'largos' }, { lista: altos, classe: 'altos' }].map(({ lista, classe }) => (
+    <div class={classe}>
+      {lista.map((p) => (
+        <article class="trabalho" id={p.slug}>
+          <a class="tela" href={arquivo(`videos/${p.slug}.mp4`)} data-abrir={p.slug} data-previa aria-label={`${t.assistir}: ${p.titulo[idioma]}`}>
+            <span class="janela">
+              <img src={arquivo(`capas/${p.slug}.webp`)} alt="" width={p.formato === 'vertical' ? 720 : 1280} height={p.formato === 'vertical' ? 1280 : 720} loading="lazy" decoding="async" />
+              <video muted loop playsinline preload="none" data-src={arquivo(`previews/${p.slug}.mp4`)} tabindex="-1" aria-hidden="true"></video>
+              <span class="tocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" /></svg>{t.assistir}<span class="tempo">{p.duracao}</span></span>
+            </span>
+          </a>
+          <div class="sobre-trabalho">
+            <h3>{p.titulo[idioma]}</h3>
+            <p class="cliente">{p.cliente[idioma]}</p>
+            {p.formato === 'horizontal' && (
+              <>
+                <p class="resumo">{p.resumo[idioma]}</p>
+                {p.nota && <p class="nota">{p.nota[idioma]}</p>}
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  ))}
+</section>
+
+{projetos.map((p) => (
+  <dialog class:list={['sala', p.formato]} data-sala={p.slug} tabindex="-1" aria-labelledby={`t-${p.slug}`}>
+    <div class="sala-dentro">
+      <video controls playsinline preload="none" poster={arquivo(`capas/${p.slug}.webp`)} data-src={arquivo(`videos/${p.slug}.mp4`)}></video>
+      <div class="ficha">
+        <h2 id={`t-${p.slug}`}>{p.titulo[idioma]}</h2>
+        <p class="cliente">{p.cliente[idioma]}</p>
+        <p>{p.resumo[idioma]}</p>
+        <h3>{t.fiz}</h3>
+        <ul>{p.papel[idioma].map((i) => <li>{i}</li>)}</ul>
+        {p.nota && <p class="nota">{p.nota[idioma]}</p>}
+        {t.audio && p.emPortugues && <p class="nota">{t.audio}</p>}
+        {p.link && <p><a href={p.link.url} target="_blank" rel="noopener">{p.link.texto[idioma]}</a></p>}
+      </div>
+      <button class="icone fechar" type="button" data-fechar aria-label={t.fechar}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </div>
+  </dialog>
+))}
